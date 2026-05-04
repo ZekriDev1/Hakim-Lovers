@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aymen Hakim Lovers</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f7f7f7;
+    color: rgb(0, 0, 0);
+    overflow-x: hidden;
+}
+
+h1 {
+    margin-top: 20px;
+    color: #ff4d6d;
+}
+
+#game {
+    margin-top: 20px;
+}
+
+#avatar {
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 4px solid #ff4d6d;
+    transition: transform 0.1s;
+}
+
+#avatar:active {
+    transform: scale(0.9);
+}
+
+.floating-heart {
+    position: absolute;
+    font-size: 30px;
+    animation: floatUp 1s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-100px) scale(1.5);
+    }
+}
+
+input, button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #ff4d6d;
+    color: white;
+    cursor: pointer;
+}
+
+#leaderboard {
+    margin-top: 30px;
+}
+
+li {
+    list-style: none;
+    margin: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>❤️ Aymen Hakim Lovers</h1>
+
+<div>
+    <input id="nameInput" placeholder="Enter your name">
+    <button onclick="startGame()">Start</button>
+</div>
+
+<div id="game" style="display:none;">
+    <h2 id="playerName"></h2>
+    <h3>Score: <span id="score">0</span></h3>
+
+    <!-- PUT YOUR IMAGE HERE -->
+    <img id="avatar" src="image.jpg" alt="Aymen Hakim">
+</div>
+
+<div id="leaderboard">
+    <h2>🏆 Leaderboard</h2>
+    <ul id="scoresList"></ul>
+</div>
+
+<script>
+let score = 0;
+let player = "";
+
+function startGame() {
+    const name = document.getElementById("nameInput").value.trim();
+    if (!name) {
+        alert("Enter a name first.");
+        return;
+    }
+    player = name;
+    score = 0;
+    document.getElementById("score").innerText = score;
+    document.getElementById("playerName").innerText = player;
+    document.getElementById("game").style.display = "block";
+}
+
+const avatar = document.getElementById("avatar");
+
+avatar.onclick = (e) => {
+    if (!player) return;
+
+    score++;
+    document.getElementById("score").innerText = score;
+
+    createFloatingHeart(e.clientX, e.clientY);
+};
+
+function createFloatingHeart(x, y) {
+    const heart = document.createElement("div");
+    heart.className = "floating-heart";
+    heart.innerText = "❤️";
+
+    heart.style.left = x + "px";
+    heart.style.top = y + "px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 1000);
+}
+
+window.onbeforeunload = saveScore;
+
+function saveScore() {
+    if (!player) return;
+
+    let scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+    scores.push({ name: player, score: score });
+
+    scores.sort((a, b) => b.score - a.score);
+    scores = scores.slice(0, 10);
+
+    localStorage.setItem("leaderboard", JSON.stringify(scores));
+}
+
+function loadLeaderboard() {
+    let scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    let list = document.getElementById("scoresList");
+    list.innerHTML = "";
+
+    scores.forEach((entry, index) => {
+        let li = document.createElement("li");
+        li.textContent = `${index + 1}. ${entry.name} - ${entry.score}`;
+        list.appendChild(li);
+    });
+}
+
+loadLeaderboard();
+</script>
+
+</body>
+</html>
